@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Caught A Vibe – Casting Application</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --gold: #fad06a;
+      --bg-dark: #050309;
+      --card-bg: rgba(0, 0, 0, 0.9);
+      --text-light: #fefefe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #4b1c72, #050309 55%);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+    .wrapper {
+      max-width: 960px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+      background: #000;
+    }
+    .hero {
+      position: relative;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #fff;
+      background-image: url('CAUGHT_A_VIBE_POSTER.jpg'); /* place your poster image in same folder with this exact name */
+      background-size: cover;
+      background-position: center;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0.25));
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .tagline {
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .title {
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 18px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: rgba(0,0,0,0.7);
+      border: 1px solid rgba(250,208,106,0.4);
+      font-size: 0.75rem;
+    }
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e83b46;
+    }
+    .form-panel {
+      background: var(--card-bg);
+      padding: 22px 22px 26px;
+      position: relative;
+    }
+    .logo-text {
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      color: rgba(250,208,106,0.85);
+      margin-bottom: 10px;
+    }
+    .form-title {
+      font-size: 1.25rem;
+      font-weight: 650;
+      margin-bottom: 4px;
+    }
+    .form-sub {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 18px;
+    }
+    .steps {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .step-dot {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+    }
+    .step-dot.active {
+      background: var(--gold);
+    }
+    form { width: 100%; }
+    .step {
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+    #step1 { display: block; }
+    .step:target { display: block; }
+    .step:target ~ .step { display: none; }
+    .field-group { margin-bottom: 16px; }
+    label {
+      font-size: 0.8rem;
+      display: block;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.8);
+    }
+    input[type="text"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 10px 11px;
+      background: rgba(8,8,10,0.9);
+      color: var(--text-light);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(250,208,106,0.55);
+      background: rgba(8,8,10,0.97);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .options-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: rgba(10,10,12,0.8);
+    }
+    .chip input { margin-right: 4px; }
+    .chip span.bullet {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.55);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+    }
+    .checkbox-row input {
+      margin-top: 2px;
+      accent-color: var(--gold);
+    }
+    .file-input { font-size: 0.8rem; margin-top: 4px; }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn {
+      border-radius: 999px;
+      padding: 9px 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #000;
+      box-shadow: 0 10px 25px rgba(250,208,106,0.4);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: rgba(255,255,255,0.9);
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .helper {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.65);
+    }
+    .footnote {
+      margin-top: 14px;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.55);
+    }
+    .nda-box {
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(7,7,10,0.95);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .nda-box b { color: var(--gold); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 780px) {
+      .wrapper { grid-template-columns: minmax(0, 1fr); }
+      .hero { min-height: 260px; }
+      .form-panel { padding: 18px 16px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <aside class="hero">
+      <div class="hero-inner">
+        <div class="tagline">LIVE MATCH • REAL ENERGY</div>
+        <div class="title">CAUGHT<br>A VIBE</div>
+        <div class="subtitle">
+          This ain’t no dating app.<br>
+          It’s real-time chemistry, live in the room.
+        </div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          One night. All the vibes.
+        </div>
+      </div>
+    </aside>
+
+    <section class="form-panel">
+      <div class="logo-text">CAUGHT A VIBE • CASTING</div>
+      <div class="form-title">Casting Application + NDA</div>
+      <p class="form-sub">
+        Fill this out in full so our team can see if you’re a fit for the show. This form is confidential and used only for casting.
+      </p>
+
+      <div class="steps">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-dot" id="dot3"></div>
+        <div class="step-dot" id="dot4"></div>
+      </div>
+
+      <!-- mailto sends everything as plain text into your email app -->
+      <form id="cavForm"
+            action="mailto:lay.caughtavibe@gmail.com?subject=Caught%20A%20Vibe%20Casting%20Application"
+            method="POST"
+            enctype="text/plain">
+
+        <!-- STEP 1 -->
+        <div class="step" id="step1">
+          <div class="field-group">
+            <label for="full_name">Full name *</label>
+            <input id="full_name" name="Full name" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="city">City you live in *</label>
+            <input id="city" name="City" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="email">Email address *</label>
+            <input id="email" name="Email" type="email" />
+          </div>
+          <div class="field-group">
+            <label>Gender *</label>
+            <div class="options-row">
+              <label class="chip"><input type="radio" name="Gender" value="Male" /><span class="bullet"></span>Male</label>
+              <label class="chip"><input type="radio" name="Gender" value="Female" /><span class="bullet"></span>Female</label>
+              <label class="chip"><input type="radio" name="Gender" value="Non-binary" /><span class="bullet"></span>Non-binary</label>
+              <label class="chip"><input type="radio" name="Gender" value="Prefer not to say" /><span class="bullet"></span>Prefer not to say</label>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Who are you interested in dating? *</label>
+            <div class="options-row">
+              <label class="chip"><input type="checkbox" name="Interested in" value="Men" /><span class="bullet"></span>Men</label>
+              <label class="chip"><input type="checkbox" name="Interested in" value="Women" /><span class="bullet"></span>Women</label>
+              <label class="chip"><input type="checkbox" name="Interested in" value="All genders" /><span class="bullet"></span>All genders</label>
+              <label class="chip"><input type="checkbox" name="Interested in" value="Non-binary" /><span class="bullet"></span>Non-binary</label>
+              <label class="chip"><input type="checkbox" name="Interested in" value="Prefer not to say" /><span class="bullet"></span>Prefer not to say</label>
+            </div>
+          </div>
+
+          <div class="buttons">
+            <span class="helper">Step 1 of 4</span>
+            <a href="#step2" class="btn btn-primary" onclick="setDots(2)">Next →</a>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="step" id="step2">
+          <div class="field-group">
+            <label for="kids">How many kids do you have? *</label>
+            <select id="kids" name="Kids">
+              <option value="" disabled selected>Select one</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4+">4 or more</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="single_time">How long have you been single? *</label>
+            <input id="single_time" name="How long single" type="text" placeholder="Example: 8 months, 2 years, newly single" />
+          </div>
+          <div class="field-group">
+            <label for="occupation">What do you do for a living? *</label>
+            <input id="occupation" name="Occupation" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="hobbies">Hobbies / passions *</label>
+            <textarea id="hobbies" name="Hobbies"></textarea>
+          </div>
+
+          <div class="buttons">
+            <a href="#step1" class="btn btn-secondary" onclick="setDots(1)">← Back</a>
+            <a href="#step3" class="btn btn-primary" onclick="setDots(3)">Next →</a>
+          </div>
+          <p class="footnote">Step 2 of 4</p>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="step" id="step3">
+          <div class="field-group">
+            <label for="looking_for">What are you looking for in a partner? *</label>
+            <textarea id="looking_for" name="Looking for"></textarea>
+          </div>
+          <div class="field-group">
+            <label for="selfie">Upload a recent clear selfie *</label>
+            <input id="selfie" name="Selfie file (attach manually)" type="file" accept="image/*" class="file-input" />
+            <p class="helper">When your email draft opens after submit, attach this same selfie file before sending.</p>
+          </div>
+
+          <div class="buttons">
+            <a href="#step2" class="btn btn-secondary" onclick="setDots(2)">← Back</a>
+            <a href="#step4" class="btn btn-primary" onclick="setDots(4)">Next →</a>
+          </div>
+          <p class="footnote">Step 3 of 4</p>
+        </div>
+
+        <!-- STEP 4 -->
+        <div class="step" id="step4">
+          <div class="field-group">
+            <label>Confidentiality & media agreement *</label>
+            <div class="nda-box">
+              <p><b>1. Confidentiality.</b> You agree to keep all details of the show strictly confidential. This includes
+                other participants’ information, conversations, questions, show structure, locations, and any
+                behind-the-scenes activity, whether on or off camera.</p>
+              <br>
+              <p><b>2. Non-Disclosure.</b> You will not share, post, stream, record, reproduce, or pass along any confidential
+                information about the production without written permission from the producers of <b>Caught A Vibe</b>.</p>
+              <br>
+              <p><b>3. Image & Likeness.</b> You grant production the right to film, photograph, record, edit, and use your
+                name, image, voice, likeness, and performance in connection with the show, in any media now known or later
+                created, worldwide and without additional compensation.</p>
+              <br>
+              <p><b>4. No guarantee.</b> Completing this form does not guarantee that you will be selected, appear on camera,
+                or receive payment.</p>
+              <br>
+              <p><b>5. Release.</b> To the fullest extent allowed by law, you release production from liability related to the
+                use of the recordings made in connection with the show.</p>
+            </div>
+          </div>
+          <div class="checkbox-row">
+            <input id="nda_accept" name="NDA accepted" type="checkbox" />
+            <label for="nda_accept">I have read and agree to the terms above.</label>
+          </div>
+          <div class="field-group">
+            <label for="signature">Type your full legal name as your digital signature *</label>
+            <input id="signature" name="Signature" type="text" />
+          </div>
+
+          <div class="buttons">
+            <a href="#step3" class="btn btn-secondary" onclick="setDots(3)">← Back</a>
+            <button type="submit" class="btn btn-primary">Submit application</button>
+          </div>
+          <p class="footnote">Step 4 of 4</p>
+          <p class="footnote">After you hit submit, your email app will open with all answers filled in. Just attach your selfie (if it isn’t already) and hit send.</p>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    function setDots(stepNum) {
+      document.getElementById('dot1').classList.toggle('active', stepNum >= 1);
+      document.getElementById('dot2').classList.toggle('active', stepNum >= 2);
+      document.getElementById('dot3').classList.toggle('active', stepNum >= 3);
+      document.getElementById('dot4').classList.toggle('active', stepNum >= 4);
+    }
+    setDots(1);
+  </script>
+</body>
+</html>
